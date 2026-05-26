@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropertyByWin — Katalog Properti Terpercaya</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="navbar-inner">
+    <a href="/" class="logo">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><rect x="9" y="13" width="6" height="8" rx="1" fill="white" opacity=".6"/></svg>
+      </div>
+      <span class="logo-text">Property<span>ByWin</span></span>
+    </a>
+    <nav class="nav-cta">
+      <a href="#listings" class="btn btn-outline">Lihat Properti</a>
+      <a href="https://wa.me/6281388456168?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20properti%20yang%20tersedia." class="btn btn-primary" target="_blank" rel="noopener">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.557 4.116 1.529 5.845L.057 23.62a.5.5 0 00.609.61l5.88-1.474A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.671-.502-5.207-1.379l-.373-.214-3.868.969.987-3.775-.233-.389A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        Hubungi Kami
+      </a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Temukan Properti Impian Anda</h1>
+  <p>Hunian berkualitas, harga terjangkau. Kami siap membantu Anda menemukan rumah yang tepat.</p>
+  <div class="filter-bar">
+    <select id="filterStatus">
+      <option value="">Semua Status</option>
+      <option value="DIJUAL">Dijual</option>
+      <option value="DISEWA">Disewa</option>
+    </select>
+    <select id="filterType">
+      <option value="">Semua Tipe</option>
+      <option value="Rumah">Rumah</option>
+      <option value="PIK 2">PIK 2</option>
+    </select>
+    <input type="text" id="filterSearch" placeholder="Cari properti..." />
+    <button class="btn btn-primary" onclick="loadProperties()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      Cari
+    </button>
+  </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <p class="stats-count">Menampilkan <strong id="visibleCount">–</strong> properti</p>
+    <select class="sort-select" id="sortSelect" onchange="loadProperties()">
+      <option value="">Urutkan: Terbaru</option>
+      <option value="price-asc">Harga Terendah</option>
+      <option value="price-desc">Harga Tertinggi</option>
+    </select>
+  </div>
+</div>
+
+<!-- LISTINGS -->
+<main class="main-content" id="listings">
+  <h2 class="section-label">Properti Tersedia</h2>
+  <div class="property-grid" id="propertyGrid">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card"></div>
+  </div>
+  <div id="emptyState" style="display:none;text-align:center;padding:60px 20px;color:#9ca3af;">
+    <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="margin:0 auto 16px;display:block;opacity:.4"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+    <p style="font-size:1rem;font-weight:600;color:#6b7280;">Properti tidak ditemukan</p>
+    <p style="font-size:.85rem;margin-top:4px;">Coba ubah filter atau kata kunci pencarian.</p>
+  </div>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer" id="contact">
+  <div class="footer-inner">
+    <div class="footer-logo">Property<span>ByWin</span></div>
+    <p>Agen properti terpercaya — siap membantu Anda menemukan hunian impian.</p>
+    <div class="footer-links">
+      <a href="#listings">Properti</a>
+      <a href="https://wa.me/6281388456168" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <div class="footer-bottom">&copy; 2025 PropertyByWin. All rights reserved.</div>
+  </div>
+</footer>
+
+<!-- LIGHTBOX -->
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Tampilan foto properti">
+  <button class="lb-close" id="lbClose" aria-label="Tutup">&#215;</button>
+  <button class="lb-arrow lb-prev" id="lbPrev" aria-label="Foto sebelumnya">&#8249;</button>
+  <button class="lb-arrow lb-next" id="lbNext" aria-label="Foto berikutnya">&#8250;</button>
+  <div class="lb-img-wrap">
+    <img id="lbImg" src="" alt="" />
+  </div>
+  <div class="lb-counter" id="lbCounter"></div>
+  <div class="lb-title" id="lbTitle"></div>
+  <div class="lb-dots" id="lbDots"></div>
+</div>
+
+<!-- FLOATING WA -->
+<a class="fab-wa" href="https://wa.me/6281388456168?text=Halo%2C%20saya%20ingin%20bertanya%20tentang%20properti." target="_blank" rel="noopener">
+  <span class="fab-tooltip">Chat WhatsApp</span>
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.557 4.116 1.529 5.845L.057 23.62a.5.5 0 00.609.61l5.88-1.474A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.671-.502-5.207-1.379l-.373-.214-3.868.969.987-3.775-.233-.389A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+</a>
+
+<script>
+const WA_NUMBER = '6281388456168';
+
+function waLink(title) {
+  const msg = encodeURIComponent(`Halo, saya tertarik dengan "${title}". Boleh info lebih lanjut?`);
+  return `https://wa.me/${WA_NUMBER}?text=${msg}`;
+}
+
+function buildCard(p) {
+  const images = p.images || [];
+  const firstImg = images[0];
+  const encodedImgs = encodeURIComponent(JSON.stringify(images));
+  const encodedTitle = encodeURIComponent(p.title);
+
+  const imgHtml = firstImg
+    ? `<img src="${firstImg}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in;" loading="lazy"
+         onclick="openLightbox(decodeURIComponent('${encodedImgs}'), 0, decodeURIComponent('${encodedTitle}'))" />`
+    : `<div class="card-image-placeholder"><svg width="56" height="56" viewBox="0 0 24 24" fill="#9ca3af"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg><span>Foto Properti</span></div>`;
+
+  const tags = (p.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+  const specs = [
+    p.land_size     && `<span class="spec-item"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>${p.land_size} m²</span>`,
+    p.building_size && `<span class="spec-item"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>LB ${p.building_size} m²</span>`,
+    p.bedrooms      && `<span class="spec-item"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 4h20v5H2zM2 9h20v11H2z"/></svg>${p.bedrooms} KT</span>`,
+    p.floors        && `<span class="spec-item"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>${p.floors} Lantai</span>`,
+    p.facing        && `<span class="spec-item"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Hadap ${p.facing}</span>`,
+  ].filter(Boolean).join('');
+
+  const badgeClass = p.status === 'DISEWA' ? 'badge-disewa' : 'badge-dijual';
+  const priceHtml = p.price_label
+    ? `<div class="card-price">${p.price_label}${p.negotiable ? '<span class="nego">Nego</span>' : ''}</div>` : '';
+
+  const photoStripHtml = images.length > 1
+    ? `<div class="card-photo-strip">${images.map((src, i) =>
+        `<img src="${src}" alt="Foto ${i+1}" class="strip-thumb${i === 0 ? ' active' : ''}"
+           onclick="openLightbox(decodeURIComponent('${encodedImgs}'), ${i}, decodeURIComponent('${encodedTitle}'))" />`
+      ).join('')}</div>` : '';
+
+  return `
+  <article class="card">
+    <div class="card-image">
+      ${imgHtml}
+      <span class="status-badge ${badgeClass}">${p.status === 'DISEWA' ? 'Disewa' : 'Dijual'}</span>
+      ${images.length > 1 ? `<span class="image-count" onclick="openLightbox(decodeURIComponent('${encodedImgs}'), 0, decodeURIComponent('${encodedTitle}'))" style="cursor:pointer;">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M21 19V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2z"/></svg> ${images.length} foto
+      </span>` : ''}
+    </div>
+    ${photoStripHtml}
+    <div class="card-body">
+      <span class="card-type">${p.jenis}</span>
+      <h3 class="card-title">${p.title}</h3>
+      ${priceHtml}
+      <div class="card-specs">${specs}</div>
+      ${tags ? `<div class="card-tags">${tags}</div>` : ''}
+      <p class="card-desc">${p.description}</p>
+    </div>
+    <div class="card-footer">
+      <div class="agent-info">
+        <div class="agent-avatar">W</div>
+        <div><div class="agent-name">Win Property</div><div class="agent-role">Agen Properti</div></div>
+      </div>
+      <a class="btn-wa" href="${waLink(p.title)}" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.557 4.116 1.529 5.845L.057 23.62a.5.5 0 00.609.61l5.88-1.474A11.953 11.953 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.891 0-3.671-.502-5.207-1.379l-.373-.214-3.868.969.987-3.775-.233-.389A10 10 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
+        WhatsApp
+      </a>
+    </div>
+  </article>`;
+}
+
+async function loadProperties() {
+  const params = new URLSearchParams();
+  const status = document.getElementById('filterStatus').value;
+  const type   = document.getElementById('filterType').value;
+  const search = document.getElementById('filterSearch').value;
+  const sort   = document.getElementById('sortSelect').value;
+  if (status) params.set('status', status);
+  if (type)   params.set('type', type);
+  if (search) params.set('search', search);
+  if (sort)   params.set('sort', sort);
+
+  const grid = document.getElementById('propertyGrid');
+  grid.innerHTML = '<div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div>';
+
+  const res  = await fetch(`/api/properties?${params}`);
+  const data = await res.json();
+  document.getElementById('visibleCount').textContent = data.length;
+  document.getElementById('emptyState').style.display = data.length === 0 ? 'block' : 'none';
+  grid.innerHTML = data.map(buildCard).join('');
+}
+
+document.getElementById('filterSearch').addEventListener('keydown', e => { if (e.key === 'Enter') loadProperties(); });
+document.getElementById('filterStatus').addEventListener('change', loadProperties);
+document.getElementById('filterType').addEventListener('change', loadProperties);
+loadProperties();
+
+// ── Lightbox ──
+let lbImages = [], lbIndex = 0;
+
+function openLightbox(imagesJson, startIndex, title) {
+  lbImages = JSON.parse(imagesJson);
+  lbIndex  = startIndex;
+  document.getElementById('lbTitle').textContent = title || '';
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  lbRender();
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function lbRender() {
+  const img     = document.getElementById('lbImg');
+  const counter = document.getElementById('lbCounter');
+  const prev    = document.getElementById('lbPrev');
+  const next    = document.getElementById('lbNext');
+  const dots    = document.getElementById('lbDots');
+
+  img.classList.remove('lb-loaded');
+  img.src = lbImages[lbIndex];
+  img.onload = () => img.classList.add('lb-loaded');
+
+  counter.textContent = lbImages.length > 1 ? `${lbIndex + 1} / ${lbImages.length}` : '';
+  prev.style.display = lbImages.length > 1 ? 'flex' : 'none';
+  next.style.display = lbImages.length > 1 ? 'flex' : 'none';
+
+  dots.innerHTML = lbImages.length > 1
+    ? lbImages.map((_, i) =>
+        `<span class="lb-dot${i === lbIndex ? ' active' : ''}" onclick="lbGo(${i})"></span>`
+      ).join('')
+    : '';
+}
+
+function lbGo(i) {
+  lbIndex = (i + lbImages.length) % lbImages.length;
+  lbRender();
+}
+
+document.getElementById('lbClose').onclick = closeLightbox;
+document.getElementById('lbPrev').onclick  = () => lbGo(lbIndex - 1);
+document.getElementById('lbNext').onclick  = () => lbGo(lbIndex + 1);
+
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === document.getElementById('lightbox')) closeLightbox();
+});
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('active')) return;
+  if (e.key === 'Escape')     closeLightbox();
+  if (e.key === 'ArrowLeft')  lbGo(lbIndex - 1);
+  if (e.key === 'ArrowRight') lbGo(lbIndex + 1);
+});
+
+// Touch swipe support
+let lbTouchX = null;
+document.getElementById('lightbox').addEventListener('touchstart', e => { lbTouchX = e.touches[0].clientX; });
+document.getElementById('lightbox').addEventListener('touchend', e => {
+  if (lbTouchX === null) return;
+  const dx = e.changedTouches[0].clientX - lbTouchX;
+  if (Math.abs(dx) > 50) lbGo(dx < 0 ? lbIndex + 1 : lbIndex - 1);
+  lbTouchX = null;
+});
+</script>
+</body>
+</html>

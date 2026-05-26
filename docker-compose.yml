@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    container_name: propertybywin
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    volumes:
+      # SQLite database — persists across container rebuilds
+      - db_data:/app/data
+      # Uploaded property images
+      - uploads:/app/public/uploads
+
+volumes:
+  db_data:
+  uploads:

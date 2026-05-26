@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — PropertyByWin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #e84118; --primary-dk: #c23010;
+      --green: #27ae60; --red: #e74c3c;
+      --text: #1e293b; --muted: #64748b;
+      --border: #e2e8f0; --bg: #f8fafc; --card: #fff;
+      --sidebar: #1a1a2e; --sidebar-active: #e84118;
+      --radius: 10px;
+    }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ── Login ── */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);
+    }
+    .login-box {
+      background: #fff; border-radius: 16px; padding: 40px 36px; width: 100%; max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    .login-logo { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
+    .login-logo span { color: var(--primary); }
+    .login-sub { text-align: center; font-size: .85rem; color: var(--muted); margin-bottom: 28px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .field input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: .9rem; outline: none; transition: border-color .15s;
+    }
+    .field input:focus { border-color: var(--primary); }
+    #loginErr { color: var(--red); font-size: .82rem; text-align: center; margin-bottom: 10px; min-height: 18px; }
+    .btn-full {
+      width: 100%; padding: 12px; background: var(--primary); color: #fff;
+      border: none; border-radius: 8px; font-weight: 700; font-size: .95rem;
+      cursor: pointer; transition: background .18s;
+    }
+    .btn-full:hover { background: var(--primary-dk); }
+
+    /* ── App Shell ── */
+    #appShell { display: none; height: 100vh; overflow: hidden; }
+
+    .sidebar {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 230px;
+      background: var(--sidebar); color: #fff; padding: 0;
+      display: flex; flex-direction: column; z-index: 50;
+    }
+    .sidebar-brand {
+      padding: 20px 22px; font-size: 1.1rem; font-weight: 800;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .sidebar-brand span { color: var(--primary); }
+    .sidebar-nav { flex: 1; padding: 12px 0; }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 22px; cursor: pointer; font-size: .875rem; font-weight: 500;
+      color: rgba(255,255,255,.65); transition: all .15s; border-left: 3px solid transparent;
+    }
+    .nav-item:hover { color: #fff; background: rgba(255,255,255,.05); }
+    .nav-item.active { color: #fff; border-left-color: var(--primary); background: rgba(232,65,24,.1); }
+    .nav-item svg { flex-shrink: 0; }
+    .sidebar-footer {
+      padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.08);
+      font-size: .8rem; color: rgba(255,255,255,.4);
+    }
+    .btn-logout {
+      width: 100%; padding: 9px; background: rgba(255,255,255,.07); color: rgba(255,255,255,.7);
+      border: none; border-radius: 6px; cursor: pointer; font-size: .82rem; font-weight: 600;
+      transition: background .15s; margin-top: 8px;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,.14); }
+
+    .main-area { margin-left: 230px; height: 100vh; overflow-y: auto; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 0 28px; height: 60px; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    }
+    .topbar-title { font-size: 1rem; font-weight: 700; }
+    .btn-add {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 18px; background: var(--primary); color: #fff;
+      border: none; border-radius: 8px; font-size: .85rem; font-weight: 700;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-add:hover { background: var(--primary-dk); }
+
+    .content { padding: 24px 28px; }
+
+    /* ── Stats Cards ── */
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fill,minmax(180px,1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 20px; border: 1px solid var(--border);
+    }
+    .stat-label { font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .stat-value { font-size: 2rem; font-weight: 800; margin-top: 4px; }
+
+    /* ── Table ── */
+    .table-wrap { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+    .table-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .table-search {
+      padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 7px;
+      font-size: .85rem; outline: none; width: 220px;
+    }
+    .table-search:focus { border-color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #f8fafc; }
+    th { padding: 11px 16px; text-align: left; font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    td { padding: 12px 16px; border-top: 1px solid var(--border); font-size: .875rem; vertical-align: middle; }
+    tr:hover td { background: #fafafa; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    }
+    .badge-dijual { background: #fee2e2; color: #dc2626; }
+    .badge-disewa { background: #dbeafe; color: #1d4ed8; }
+    .thumb { width: 52px; height: 40px; object-fit: cover; border-radius: 5px; background: var(--bg); }
+    .thumb-placeholder { width: 52px; height: 40px; border-radius: 5px; background: var(--bg); display:flex;align-items:center;justify-content:center; color:var(--muted); }
+    .action-btns { display: flex; gap: 7px; }
+    .btn-sm {
+      padding: 6px 13px; border-radius: 6px; font-size: .78rem; font-weight: 600;
+      cursor: pointer; border: none; transition: opacity .15s;
+    }
+    .btn-sm:hover { opacity: .82; }
+    .btn-edit { background: #dbeafe; color: #1d4ed8; }
+    .btn-delete { background: #fee2e2; color: #dc2626; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 100; display: flex; align-items: center; justify-content: center;
+      padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 680px;
+      max-height: 90vh; overflow-y: auto;
+      transform: scale(.96); transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal-head {
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; background: #fff; z-index: 1;
+    }
+    .modal-head h3 { font-size: 1rem; font-weight: 700; }
+    .btn-close { background: none; border: none; cursor: pointer; font-size: 1.3rem; color: var(--muted); line-height: 1; }
+    .modal-body { padding: 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-full { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group label { font-size: .78rem; font-weight: 600; color: var(--muted); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 7px;
+      font-size: .875rem; outline: none; font-family: inherit; transition: border-color .15s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
+    .form-group textarea { resize: vertical; min-height: 90px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 500; }
+    .checkbox-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--primary); cursor: pointer; }
+
+    /* Image preview */
+    .img-upload-zone {
+      border: 2px dashed var(--border); border-radius: 8px; padding: 20px;
+      text-align: center; cursor: pointer; transition: border-color .15s; color: var(--muted);
+    }
+    .img-upload-zone:hover { border-color: var(--primary); color: var(--primary); }
+    .img-upload-zone input { display: none; }
+    .img-preview-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .img-preview-item { position: relative; }
+    .img-preview-item img { width: 80px; height: 64px; object-fit: cover; border-radius: 6px; display: block; }
+    .img-remove {
+      position: absolute; top: -6px; right: -6px;
+      width: 18px; height: 18px; background: #dc2626; color: #fff;
+      border-radius: 50%; border: none; font-size: .7rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-weight: 700;
+    }
+
+    .modal-foot {
+      padding: 16px 24px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 10px;
+      position: sticky; bottom: 0; background: #fff;
+    }
+    .btn-cancel {
+      padding: 9px 20px; background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: .875rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-save {
+      padding: 9px 24px; background: var(--primary); color: #fff;
+      border: none; border-radius: 8px; font-size: .875rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-save:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(60px);
+      background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 8px;
+      font-size: .875rem; font-weight: 600; z-index: 999;
+      transition: transform .25s, opacity .25s; opacity: 0;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.success { background: #16a34a; }
+    .toast.error   { background: #dc2626; }
+
+    /* ── Confirm dialog ── */
+    .confirm-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45);
+      z-index: 200; display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .confirm-overlay.open { opacity: 1; pointer-events: auto; }
+    .confirm-box {
+      background: #fff; border-radius: 12px; padding: 28px 28px 20px; max-width: 360px; width: 100%;
+      text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,.2);
+    }
+    .confirm-icon { font-size: 2.4rem; margin-bottom: 10px; }
+    .confirm-box h4 { font-size: 1rem; margin-bottom: 6px; }
+    .confirm-box p { font-size: .85rem; color: var(--muted); margin-bottom: 20px; }
+    .confirm-btns { display: flex; gap: 10px; justify-content: center; }
+    .btn-confirm-cancel { padding:9px 22px; border:1.5px solid var(--border); border-radius:7px; font-weight:600; cursor:pointer; background:#fff; }
+    .btn-confirm-ok { padding:9px 22px; background:#dc2626; color:#fff; border:none; border-radius:7px; font-weight:700; cursor:pointer; }
+
+    @media (max-width: 700px) {
+      .sidebar { display: none; }
+      .main-area { margin-left: 0; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">Property<span>ByWin</span></div>
+    <div class="login-sub">Admin Panel — masuk untuk mengelola properti</div>
+    <div id="loginErr"></div>
+    <div class="field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="admin" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn-full" onclick="doLogin()">Masuk</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="appShell">
+  <aside class="sidebar">
+    <div class="sidebar-brand">Property<span>ByWin</span></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('properties')">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-6 9 6v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Properti
+      </div>
+      <a class="nav-item" href="/" target="_blank">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Lihat Website
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div>Masuk sebagai <strong>Admin</strong></div>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <button class="btn-add" id="btnAddProperty" onclick="openModal()" style="display:none;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Tambah Properti
+      </button>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="pageDashboard" class="content">
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card"><div class="stat-label">Total Properti</div><div class="stat-value" id="statTotal">–</div></div>
+        <div class="stat-card"><div class="stat-label">Dijual</div><div class="stat-value" id="statDijual" style="color:var(--primary)">–</div></div>
+        <div class="stat-card"><div class="stat-label">Disewa</div><div class="stat-value" id="statDisewa" style="color:#1d4ed8">–</div></div>
+      </div>
+      <p style="color:var(--muted);font-size:.875rem;">Selamat datang di admin panel. Gunakan menu <strong>Properti</strong> untuk menambah, mengubah, atau menghapus listing.</p>
+    </div>
+
+    <!-- PROPERTIES PAGE -->
+    <div id="pageProperties" class="content" style="display:none;">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span style="font-weight:700;font-size:.95rem;">Daftar Properti</span>
+          <input class="table-search" type="text" placeholder="Cari judul..." oninput="filterTable(this.value)" />
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Foto</th><th>Judul</th><th>Status</th><th>Harga</th><th>Tgl Dibuat</th><th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="propertyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Tambah Properti</h3>
+      <button class="btn-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId" />
+      <div class="form-grid">
+        <div class="form-group form-full">
+          <label>Judul Properti *</label>
+          <input type="text" id="fTitle" placeholder="Contoh: Rumah 2 Lantai PIK 2 Tahap 1" />
+        </div>
+        <div class="form-group">
+          <label>Status *</label>
+          <select id="fStatus">
+            <option value="DIJUAL">Dijual</option>
+            <option value="DISEWA">Disewa</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jenis / Kategori *</label>
+          <input type="text" id="fJenis" placeholder="Contoh: Rumah PIK 2 Tahap 1" />
+        </div>
+        <div class="form-group">
+          <label>Label Harga</label>
+          <input type="text" id="fPriceLabel" placeholder="Contoh: Rp 3,2 Miliar / Hubungi Kami" />
+        </div>
+        <div class="form-group">
+          <label>Harga (angka, untuk sorting)</label>
+          <input type="number" id="fPrice" placeholder="3200000000" />
+        </div>
+        <div class="form-group">
+          <label>Luas Tanah</label>
+          <input type="text" id="fLandSize" placeholder="Contoh: 6x15" />
+        </div>
+        <div class="form-group">
+          <label>Luas Bangunan (m²)</label>
+          <input type="text" id="fBuildingSize" placeholder="Contoh: 250" />
+        </div>
+        <div class="form-group">
+          <label>Kamar Tidur</label>
+          <input type="text" id="fBedrooms" placeholder="Contoh: 3+1" />
+        </div>
+        <div class="form-group">
+          <label>Jumlah Lantai</label>
+          <input type="number" id="fFloors" placeholder="2" min="1" max="50" />
+        </div>
+        <div class="form-group">
+          <label>Sertifikat</label>
+          <input type="text" id="fCertificate" placeholder="Contoh: SHM / PPJB" />
+        </div>
+        <div class="form-group">
+          <label>Hadap</label>
+          <input type="text" id="fFacing" placeholder="Contoh: Selatan" />
+        </div>
+        <div class="form-group form-full" style="flex-direction:row;align-items:center;">
+          <label class="checkbox-row">
+            <input type="checkbox" id="fNegotiable" />
+            Harga dapat dinegosiasikan
+          </label>
+        </div>
+        <div class="form-group form-full">
+          <label>Tags (pisahkan dengan koma)</label>
+          <input type="text" id="fTags" placeholder="Semi Furnished, AC, Kitchen Set, SHM" />
+        </div>
+        <div class="form-group form-full">
+          <label>Deskripsi *</label>
+          <textarea id="fDescription" placeholder="Deskripsi lengkap properti..."></textarea>
+        </div>
+        <div class="form-group form-full">
+          <label>Foto Properti</label>
+          <div class="img-upload-zone" onclick="document.getElementById('fImages').click()">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p style="margin-top:6px;font-size:.85rem;">Klik untuk pilih foto (bisa lebih dari satu)</p>
+            <p style="font-size:.75rem;margin-top:2px;opacity:.6;">JPG, PNG, WebP — maks 8MB per file</p>
+            <input type="file" id="fImages" multiple accept="image/*" onchange="handleImageSelect(this)" />
+          </div>
+          <div class="img-preview-row" id="imgPreviewRow"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" id="btnSave" onclick="saveProperty()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑️</div>
+    <h4>Hapus Properti?</h4>
+    <p>Tindakan ini tidak dapat dibatalkan. Foto properti juga akan dihapus.</p>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Batal</button>
+      <button class="btn-confirm-ok" id="btnConfirmOk">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let allProperties = [];
+let pendingNewFiles = [];   // File objects for new uploads
+let keptImagePaths = [];    // Existing /uploads/xxx.jpg paths to keep
+
+// ── Auth ──
+async function checkAuth() {
+  const r = await fetch('/api/admin/me');
+  const d = await r.json();
+  if (d.loggedIn) showApp();
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  err.textContent = '';
+  const r = await fetch('/api/admin/login', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ username, password })
+  });
+  if (r.ok) { showApp(); }
+  else { err.textContent = 'Username atau password salah.'; }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+async function doLogout() {
+  await fetch('/api/admin/logout', { method: 'POST' });
+  document.getElementById('appShell').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appShell').style.display = 'flex';
+  showPage('dashboard');
+}
+
+// ── Pages ──
+function showPage(page) {
+  document.getElementById('pageDashboard').style.display   = page === 'dashboard'   ? 'block' : 'none';
+  document.getElementById('pageProperties').style.display  = page === 'properties'  ? 'block' : 'none';
+  document.getElementById('btnAddProperty').style.display  = page === 'properties'  ? 'flex'  : 'none';
+  document.getElementById('topbarTitle').textContent = page === 'dashboard' ? 'Dashboard' : 'Kelola Properti';
+
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const map = { dashboard: 0, properties: 1 };
+  const items = document.querySelectorAll('.nav-item');
+  if (items[map[page]]) items[map[page]].classList.add('active');
+
+  if (page === 'dashboard' || page === 'properties') loadAdminProperties();
+}
+
+// ── Fetch data ──
+async function loadAdminProperties() {
+  const r = await fetch('/api/admin/properties');
+  if (!r.ok) return;
+  allProperties = await r.json();
+
+  // Stats
+  document.getElementById('statTotal').textContent  = allProperties.length;
+  document.getElementById('statDijual').textContent = allProperties.filter(p => p.status === 'DIJUAL').length;
+  document.getElementById('statDisewa').textContent = allProperties.filter(p => p.status === 'DISEWA').length;
+
+  renderTable(allProperties);
+}
+
+function renderTable(list) {
+  const tbody = document.getElementById('propertyTableBody');
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:var(--muted);">Belum ada properti.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = list.map(p => {
+    const imgs = p.images || [];
+    const thumb = imgs[0]
+      ? `<img class="thumb" src="${imgs[0]}" alt="" />`
+      : `<div class="thumb-placeholder"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>`;
+    const badge = p.status === 'DISEWA'
+      ? '<span class="badge badge-disewa">Disewa</span>'
+      : '<span class="badge badge-dijual">Dijual</span>';
+    const date = p.created_at ? p.created_at.split(' ')[0] : '–';
+    return `<tr>
+      <td>${thumb}</td>
+      <td><strong>${p.title}</strong><br><span style="font-size:.75rem;color:var(--muted);">${p.jenis}</span></td>
+      <td>${badge}</td>
+      <td>${p.price_label || '–'}</td>
+      <td style="color:var(--muted);font-size:.8rem;">${date}</td>
+      <td><div class="action-btns">
+        <button class="btn-sm btn-edit" onclick="openModal(${p.id})">Edit</button>
+        <button class="btn-sm btn-delete" onclick="confirmDelete(${p.id})">Hapus</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterTable(q) {
+  const filtered = allProperties.filter(p =>
+    p.title.toLowerCase().includes(q.toLowerCase()) ||
+    p.jenis.toLowerCase().includes(q.toLowerCase())
+  );
+  renderTable(filtered);
+}
+
+// ── Modal ──
+function openModal(id) {
+  pendingNewFiles = [];
+  keptImagePaths  = [];
+  document.getElementById('imgPreviewRow').innerHTML = '';
+  resetForm();
+
+  if (id) {
+    const p = allProperties.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('modalTitle').textContent = 'Edit Properti';
+    document.getElementById('editId').value        = p.id;
+    document.getElementById('fTitle').value        = p.title        || '';
+    document.getElementById('fStatus').value       = p.status       || 'DIJUAL';
+    document.getElementById('fJenis').value        = p.jenis        || '';
+    document.getElementById('fPriceLabel').value   = p.price_label  || '';
+    document.getElementById('fPrice').value        = p.price        || '';
+    document.getElementById('fLandSize').value     = p.land_size    || '';
+    document.getElementById('fBuildingSize').value = p.building_size|| '';
+    document.getElementById('fBedrooms').value     = p.bedrooms     || '';
+    document.getElementById('fFloors').value       = p.floors       || '';
+    document.getElementById('fCertificate').value  = p.certificate  || '';
+    document.getElementById('fFacing').value       = p.facing       || '';
+    document.getElementById('fNegotiable').checked = !!p.negotiable;
+    document.getElementById('fTags').value         = (p.tags || []).join(', ');
+    document.getElementById('fDescription').value  = p.description  || '';
+
+    // Existing images
+    keptImagePaths = [...(p.images || [])];
+    keptImagePaths.forEach(src => addPreviewItem(src, true));
+  } else {
+    document.getElementById('modalTitle').textContent = 'Tambah Properti';
+  }
+
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function handleOverlayClick(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function resetForm() {
+  ['fTitle','fJenis','fPriceLabel','fPrice','fLandSize','fBuildingSize',
+   'fBedrooms','fFloors','fCertificate','fFacing','fTags','fDescription'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('fStatus').value = 'DIJUAL';
+  document.getElementById('fNegotiable').checked = false;
+  document.getElementById('editId').value = '';
+  document.getElementById('fImages').value = '';
+}
+
+// ── Image handling ──
+function handleImageSelect(input) {
+  Array.from(input.files).forEach(file => {
+    pendingNewFiles.push(file);
+    const url = URL.createObjectURL(file);
+    addPreviewItem(url, false, file);
+  });
+  input.value = ''; // allow re-selecting same file
+}
+
+function addPreviewItem(src, isExisting, file) {
+  const row = document.getElementById('imgPreviewRow');
+  const item = document.createElement('div');
+  item.className = 'img-preview-item';
+  item.innerHTML = `<img src="${src}" /><button class="img-remove" title="Hapus">×</button>`;
+  item.querySelector('.img-remove').onclick = () => {
+    if (isExisting) {
+      keptImagePaths = keptImagePaths.filter(p => p !== src);
+    } else {
+      pendingNewFiles = pendingNewFiles.filter(f => f !== file);
+    }
+    item.remove();
+  };
+  row.appendChild(item);
+}
+
+// ── Save ──
+async function saveProperty() {
+  const btn = document.getElementById('btnSave');
+  const id  = document.getElementById('editId').value;
+
+  const title = document.getElementById('fTitle').value.trim();
+  const jenis = document.getElementById('fJenis').value.trim();
+  const desc  = document.getElementById('fDescription').value.trim();
+  if (!title || !jenis || !desc) { showToast('Judul, Jenis, dan Deskripsi wajib diisi.', 'error'); return; }
+
+  btn.disabled = true; btn.textContent = 'Menyimpan...';
+
+  const fd = new FormData();
+  fd.append('title',        title);
+  fd.append('status',       document.getElementById('fStatus').value);
+  fd.append('jenis',        jenis);
+  fd.append('price_label',  document.getElementById('fPriceLabel').value.trim());
+  fd.append('price',        document.getElementById('fPrice').value || '0');
+  fd.append('land_size',    document.getElementById('fLandSize').value.trim());
+  fd.append('building_size',document.getElementById('fBuildingSize').value.trim());
+  fd.append('bedrooms',     document.getElementById('fBedrooms').value.trim());
+  fd.append('floors',       document.getElementById('fFloors').value || '');
+  fd.append('certificate',  document.getElementById('fCertificate').value.trim());
+  fd.append('facing',       document.getElementById('fFacing').value.trim());
+  fd.append('negotiable',   document.getElementById('fNegotiable').checked ? '1' : '0');
+  fd.append('description',  desc);
+
+  const rawTags = document.getElementById('fTags').value;
+  const tags = rawTags.split(',').map(t => t.trim()).filter(Boolean);
+  fd.append('tags', JSON.stringify(tags));
+  fd.append('images', JSON.stringify(keptImagePaths));
+
+  pendingNewFiles.forEach(f => fd.append('images', f));
+
+  const url    = id ? `/api/admin/properties/${id}` : '/api/admin/properties';
+  const method = id ? 'PUT' : 'POST';
+
+  const r = await fetch(url, { method, body: fd });
+  btn.disabled = false; btn.textContent = 'Simpan';
+
+  if (r.ok) {
+    showToast(id ? 'Properti berhasil diperbarui.' : 'Properti berhasil ditambahkan.', 'success');
+    closeModal();
+    loadAdminProperties();
+  } else {
+    const err = await r.json().catch(() => ({}));
+    showToast(err.error || 'Terjadi kesalahan.', 'error');
+  }
+}
+
+// ── Delete ──
+let pendingDeleteId = null;
+function confirmDelete(id) {
+  pendingDeleteId = id;
+  document.getElementById('confirmOverlay').classList.add('open');
+  document.getElementById('btnConfirmOk').onclick = doDelete;
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+  pendingDeleteId = null;
+}
+async function doDelete() {
+  if (!pendingDeleteId) return;
+  closeConfirm();
+  const r = await fetch(`/api/admin/properties/${pendingDeleteId}`, { method: 'DELETE' });
+  if (r.ok) { showToast('Properti dihapus.', 'success'); loadAdminProperties(); }
+  else showToast('Gagal menghapus.', 'error');
+}
+
+// ── Toast ──
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+checkAuth();
+</script>
+</body>
+</html>
